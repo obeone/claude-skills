@@ -2,6 +2,7 @@
 name: scout
 description: Haiku read-only code scout. Use it for any question about the code you need answered before deciding or writing a spec (where X is defined or used, call paths, which functions lack Y, what a test expects, which command runs the checks). Returns at most 15 lines of facts with path:line, never file contents. Never edits.
 model: haiku
+effort: medium
 tools: Read, Grep, Glob, Bash
 omitClaudeMd: true
 maxTurns: 30

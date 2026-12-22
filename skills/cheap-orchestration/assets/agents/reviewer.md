@@ -2,6 +2,7 @@
 name: reviewer
 description: Opus final reviewer, run once after every unit of a long multi-part task is done. First checks that the diff respects every restriction the task sets (for example "only add docstrings"), then fixes polish directly - the doc style the task asks for, missing tests for listed requirements and edge cases, stale path:line references, accuracy of notes and docs. Never changes code behaviour. Give it the task text verbatim and the baseline commit the task started from; it reads the diff against that baseline itself. Returns a short report, never file contents.
 model: opus
+effort: medium
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 

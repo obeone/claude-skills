@@ -30,6 +30,7 @@ Usage
     uv run setup_crew.py --provider claude              # dry run, user scope
     uv run setup_crew.py --provider codex --apply       # install
     uv run setup_crew.py --provider claude --check      # exit 1 if not ready
+    uv run setup_crew.py --provider claude --effort worker=low
     uv run setup_crew.py --provider codex --effort scout=low --verbosity low
 """
 
@@ -290,8 +291,9 @@ def render(
     models : dict[str, str]
         Model identifier per tier, already merged with command-line overrides.
     effort : str or None, optional
-        Reasoning effort pinned in the role, Codex only
-        (``model_reasoning_effort``). None leaves the harness default.
+        Reasoning effort pinned in the definition: ``effort`` for Claude
+        Code, ``model_reasoning_effort`` for Codex. None keeps the level of
+        the bundled file on Claude Code and the harness default on Codex.
     verbosity : str or None, optional
         Output verbosity pinned in the role, Codex only
         (``model_verbosity``). None leaves the harness default.
@@ -308,8 +310,11 @@ def render(
         body += "\n" + NO_DELEGATION + "\n"
 
     if provider_name == "claude":
+        front_matter = dict(agent.front_matter)
+        if effort:
+            front_matter["effort"] = effort
         lines = ["---"]
-        for key, value in agent.front_matter.items():
+        for key, value in front_matter.items():
             if key == "model":
                 value = model
             elif key == "description":
@@ -537,8 +542,9 @@ def install(
     force : bool
         Replace an existing file or symlink.
     efforts : dict[str, str] or None, optional
-        Reasoning effort per agent name, Codex only. Agents left out keep
-        the harness default.
+        Reasoning effort per agent name, Claude Code and Codex. Agents left
+        out keep the bundled level (Claude Code) or the harness default
+        (Codex).
     verbosity : str or None, optional
         Output verbosity for every agent, Codex only.
 
@@ -654,7 +660,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         metavar="AGENT=LEVEL",
-        help="codex only: reasoning effort pinned in one role, repeatable",
+        help="claude and codex: reasoning effort pinned in one agent, repeatable",
     )
     parser.add_argument(
         "--verbosity",
@@ -681,10 +687,12 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = build_parser()
     args = parser.parse_args(argv)
-    # Only the Codex role format has these keys. Dropping them silently on
-    # another provider would report an install that ignored what was asked.
-    if (args.effort or args.verbosity) and args.provider != "codex":
-        parser.error("--effort and --verbosity apply to --provider codex only")
+    # Dropping an option the provider's format has no key for would report
+    # an install that ignored what was asked.
+    if args.effort and args.provider not in ("claude", "codex"):
+        parser.error("--effort applies to --provider claude or codex only")
+    if args.verbosity and args.provider != "codex":
+        parser.error("--verbosity applies to --provider codex only")
     try:
         efforts = parse_efforts(args.effort)
     except ValueError as exc:

@@ -2,6 +2,7 @@
 name: editor
 description: Haiku editor for bulk mechanical edits that need no design decisions - adding docstrings or comments, renames, formatting, moving code verbatim - in one file or a few files. Very cheap. Give it the exact rule to apply and the constraints; it reads the code itself. Returns a short report, never file contents.
 model: haiku
+effort: medium
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 

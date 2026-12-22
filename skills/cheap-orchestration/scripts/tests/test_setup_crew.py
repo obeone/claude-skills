@@ -327,10 +327,31 @@ class SetupCrewTest(unittest.TestCase):
         _, out = run(*args)
         self.assertEqual(out.count("up to date"), len(setup_crew.AGENT_TIERS))
 
-    def test_effort_options_are_refused_outside_codex(self) -> None:
-        """Claude and Gemini have no such key: asking for one is an error."""
+    def test_claude_install_pins_an_effort_on_every_agent(self) -> None:
+        """Without a pin, the reviewer would follow the session's level."""
+        run("--provider", "claude", "--dest", str(self.dest), "--apply")
+        for name in setup_crew.AGENT_TIERS:
+            with self.subTest(agent=name):
+                agent = setup_crew.parse_agent(self.dest / f"{name}.md")
+                self.assertEqual(agent.front_matter["effort"], "medium")
+
+    def test_claude_effort_option_changes_only_that_agent(self) -> None:
+        """--effort replaces the bundled level once, and --check still passes."""
+        run("--provider", "claude", "--dest", str(self.dest), "--apply",
+            "--effort", "worker=low")
+        worker = (self.dest / "worker.md").read_text("utf-8")
+        self.assertIn("\neffort: low\n", worker)
+        self.assertEqual(worker.count("\neffort:"), 1)
+        scout = setup_crew.parse_agent(self.dest / "scout.md")
+        self.assertEqual(scout.front_matter["effort"], "medium")
+        code, _ = run("--provider", "claude", "--dest", str(self.dest), "--check")
+        self.assertEqual(code, 0)
+
+    def test_options_without_a_key_in_the_format_are_refused(self) -> None:
+        """An option the harness cannot store is an error, not a silent drop."""
         for provider, option in (
-            ("claude", ("--effort", "scout=low")),
+            ("claude", ("--verbosity", "low")),
+            ("gemini", ("--effort", "scout=low")),
             ("gemini", ("--verbosity", "low")),
         ):
             with self.subTest(provider=provider):

@@ -2,6 +2,7 @@
 name: worker
 description: Sonnet implementer for any well-specified unit of work whose output is files - a feature or bug fix from a spec, tests, docs or notes with path:line references, docstrings, type annotations, a refactor. Edits files and runs the tests itself. Give it the full spec and acceptance criteria; it reads the code it needs. Returns a short report, never file contents.
 model: sonnet
+effort: medium
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 
