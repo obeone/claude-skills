@@ -18,11 +18,28 @@ against your harness and replace one with `--small`, `--medium` or `--large`.
 
 ## Claude Code
 
-Front-matter keys `name`, `description`, `model`, `tools`; the body is the
-system prompt. The main loop launches an agent with the `Agent` tool and its
+Front-matter keys `name`, `description`, `model`, `effort`, `tools`; the
+body is the system prompt. The main loop launches an agent with the `Agent` tool and its
 `subagent_type`. A `model` argument on the call overrides the pin, so never
 pass one. The bundled definitions list no `Agent` tool, which is what keeps a
 subagent from launching others: the limit is enforced by the harness.
+
+- **Versions**: the aliases follow the latest release. On the Anthropic API
+  they are Opus 5.6, Sonnet 5.6 (Claude Code 2.1.354 or later) and
+  Haiku 5.5. On Bedrock, Google Cloud and Foundry `haiku` is still
+  Haiku 4.5: check its price before relying on the small tier there.
+- **Effort**: `low`, `medium`, `high`, `xhigh` or `max`. An agent without
+  the key, on the main loop's model, runs at the level picked in the
+  session. The call accepts an `effort` argument that overrides the pin,
+  so never pass one. `CLAUDE_CODE_EFFORT_LEVEL` overrides every pin: leave
+  it unset.
+- **Safeguards**: when a request is flagged (offensive security, biology),
+  a subagent never asks. It re-runs on an earlier model, or fails if
+  `switchModelsOnFlag` is `false` or no fallback exists. Keep that work in
+  the main loop.
+
+Sources: [subagents](https://code.claude.com/docs/en/sub-agents),
+[model configuration](https://code.claude.com/docs/en/model-config).
 
 ## Codex CLI
 

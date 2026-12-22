@@ -20,7 +20,7 @@ Read the code you need yourself.
 """)
 ```
 
-No model override in the call. The return shape is in the agent definition (10 lines),
+No model or effort override in the call. The return shape is in the agent definition (10 lines),
 so the prompt does not repeat it.
 
 ## Editor spec
@@ -37,7 +37,8 @@ Check: <command that counts what is left, or the test command>.
 ```
 
 An editor that comes back blocked, or whose check fails, hands the unit to a
-`worker` with the same spec.
+`worker` with the same spec. A worker that still fails after one precise fix
+spec hands it to the main loop.
 
 ## Scout question
 

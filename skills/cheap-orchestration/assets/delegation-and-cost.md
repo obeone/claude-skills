@@ -6,9 +6,9 @@ turn). Delegating saves mostly through context isolation, then through
 cheaper models.
 
 **Agents.** Delegate only to agents whose model is pinned in their own
-definition, and never override the model at call time. Agents that inherit
-the session model are never used for delegated work. Start every delegation's
-description with the model the agent runs on, in brackets:
+definition, and never override the model or the effort at call time. Agents
+that inherit the session model are never used for delegated work. Start every
+delegation's description with the model the agent runs on, in brackets:
 `[<small model>] Where is X resolved`, `[<medium model>] Implement X`,
 `[<large model>] Final review`. An agent that is not installed is never
 replaced by one that inherits the session model: its unit stays inline.
@@ -18,7 +18,8 @@ replaced by one that inherits the session model: its unit stays inline.
 - `editor` (small tier): mechanical edits only (docstrings, comments, renames,
   formatting, verbatim moves). Blocked or failing: give the unit to `worker`.
 - `worker` (medium tier, edits and tests): every other unit whose output is
-  files.
+  files. Still failing after one precise fix spec: write the unit yourself,
+  never raise the worker's effort.
 - `reviewer` (large tier, may edit): the final review of a long session
   (below); anything else only when the user asks. No other review or
   verification agents: verify with commands.

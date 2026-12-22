@@ -1,8 +1,9 @@
 # Evidence
 
-Every number below was measured on Claude models: Opus is the `large` tier,
-Sonnet `medium`, Haiku `small`. The findings name the models that ran; the
-rules they back are stated by tier.
+Every number below was measured on Claude models (Opus 5.5, Sonnet 5.5, Haiku
+4.5 then 5.5), except in the Claude 5.6 section, which quotes Anthropic. Opus
+is the `large` tier, Sonnet `medium`, Haiku `small`. The findings name the
+models that ran; the rules they back are stated by tier.
 
 From the cheap-orchestration benchmark (2026-10, pristine `CLAUDE_CONFIG_DIR`
 installs, Opus 5.5 main loop, 277 runs on a long three-part session T4 and a
@@ -30,6 +31,41 @@ first bench included) are published in the repository:
 | v2 R, short task | 0.74 $ vs S 0.50 $ (+49%), quality 4.12 = S | No reviewer on short tasks |
 | t4-R-r3 failed the docstrings-only check | a Haiku editor's script turned `def arity(self) -> int: ...` into a docstring-only body (the `...` dropped); the reviewer had that line in its `git diff` and missed it | Reviewer checks restrictions first, restores, never touches code otherwise |
 
+## Claude 5.6: what changes, what is unverified
+
+Opus 5.6 and Sonnet 5.6 came out on 2026-12-21, after the benchmark above.
+On Claude Code 2.1.354 or later the `opus` and `sonnet` aliases resolve to
+them, so the crew already runs on them. Nothing here was re-run: the figures
+below are Anthropic's, read from the charts of the
+[announcement](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6),
+and they price a whole coding rollout, not a delegated unit.
+
+FrontierCode 2.0, score and cost per rollout:
+
+| Effort | Opus 5.6 | Sonnet 5.6 | Opus 5.5 | Sonnet 5.5 |
+|---|---|---|---|---|
+| `low` | 56.2%, 1.28 $ | 42.1%, 0.48 $ | 14.8%, 0.75 $ | 9.7%, 0.28 $ |
+| `medium` | 56.0%, 1.35 $ | 46.6%, 0.59 $ | 31.4%, 1.70 $ | 15.0%, 0.37 $ |
+| `high` | 55.7%, 1.82 $ | 49.5%, 0.96 $ | 36.3%, 2.42 $ | 22.9%, 0.78 $ |
+| `xhigh` | 57.6%, 3.12 $ | 52.1%, 1.61 $ | 44.7%, 5.18 $ | 36.5%, 2.31 $ |
+| `max` | 56.0%, 12.68 $ | 52.0%, 3.79 $ | 47.3%, 12.87 $ | 42.2%, 14.51 $ |
+
+| Finding | Number | Consequence |
+|---|---|---|
+| Token prices did not move | Opus 4 / 20 $, Sonnet 2 / 10 $, Haiku 5.5 0.10 / 0.50 $ per million input / output tokens | Only the token count per task changes the bill |
+| The worker got dearer, the main loop cheaper | Sonnet at `medium` costs 44% of Opus at `medium`, against 22% on 5.5 | The -65% and -40% above are probably optimistic on 5.6; context isolation does not depend on this ratio |
+| Sonnet 5.6 reads more before coding | about +10% at default effort in Claude Code, per Anthropic | Same direction, smaller size |
+| The worker got better | 46.6% against 15.0% at `medium` | The quality gap may have shrunk; the stakes branch stays until it is measured |
+| Effort is a poor way to rescue a worker | Sonnet `xhigh` costs more than Opus `low` and scores lower | Change tier, not effort |
+| Haiku 5.5 has a price step | five times dearer per token for prompts over 100k tokens | Split large scout and editor units |
+
+To settle it, re-run at least V (no delegation), S and R on T4 and T5 with
+the 5.6 models.
+
+Sources for prices and default levels:
+[pricing](https://platform.claude.com/docs/en/about-claude/pricing),
+[effort](https://platform.claude.com/docs/en/build-with-claude/effort).
+
 ## Dropped from v1
 
 - The SessionStart preload, the label gate, the delegation router and the
@@ -40,7 +76,8 @@ first bench included) are published in the repository:
 - Review and verification agents by default: they cost 0.2 to 1.3 $ each
   with no measured quality gain. Exception measured in v2: one final
   `reviewer` pass on long multi-part sessions (variant R).
-- Models above the large tier: still no place in delegation.
+- Models above the large tier: still no place in delegation. On FrontierCode
+  2.0, Fable 5.2 at its best (50.2%, 14.19 $) is below Opus 5.6 at `low`.
 
 ## Built-in agents (Claude Code)
 

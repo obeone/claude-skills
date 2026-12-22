@@ -21,7 +21,7 @@ agent needs to do one job well, with no dependency on the others.
 | [**helm-bjw-s-chart**](./skills/helm-bjw-s-chart/) | 5.4.0 | Generate production Helm charts on the bjw-s common library | app-template v5 (v4 legacy), sidecars, init containers, HPA, ServiceMonitor |
 | [**automode-config**](./skills/automode-config/) | 0.9.0 | Author, validate, and migrate project-level `autoMode` blocks | Four official sections, critique gate, sha256 hash gate, atomic flock writes |
 | [**apple-shortcuts**](./skills/apple-shortcuts/) | 1.0.0 | Generate importable Apple Shortcuts for macOS and iOS | Native and third-party action catalogs, validator, inspector, App Intents discovery |
-| [**cheap-orchestration**](./skills/cheap-orchestration/) | 2.4.1 | Decide whether work runs inline or on a cheaper delegated agent | Decision rule by size and stakes, model-agnostic tiers (Claude, GPT, Gemini), pinned scout/editor/worker/reviewer crew with a setup script, spec templates, benchmark evidence |
+| [**cheap-orchestration**](./skills/cheap-orchestration/) | 2.5.0 | Decide whether work runs inline or on a cheaper delegated agent | Decision rule by size and stakes, model-agnostic tiers (Claude, GPT, Gemini), pinned scout/editor/worker/reviewer crew with a setup script, spec templates, benchmark evidence |
 
 ## 📊 Benchmark
 
@@ -29,11 +29,11 @@ agent needs to do one job well, with no dependency on the others.
 little less polish.** The `cheap-orchestration` skill is built on a published
 benchmark: 313 Claude Code sessions, 607.50 $ of API usage, 18 configurations.
 
-| Long session, Opus main loop | Cost | vs no delegation | Quality (of 5) |
+| Long session, Opus 5.5 main loop | Cost | vs no delegation | Quality (of 5) |
 |---|---|---|---|
 | No delegation | 3.22 $ | baseline | 4.31 |
-| Sonnet worker | 1.15 $ | -64% | 3.83 |
-| Sonnet worker, final Opus review | 1.36 $ | -58% | 4.04 |
+| Sonnet 5.5 worker | 1.15 $ | -64% | 3.83 |
+| Sonnet 5.5 worker, final Opus 5.5 review | 1.36 $ | -58% | 4.04 |
 
 The interactive report, the configuration legend and every run are in
 [benchmarks/cheap-orchestration](./benchmarks/cheap-orchestration/).

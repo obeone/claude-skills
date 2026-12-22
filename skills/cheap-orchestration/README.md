@@ -1,5 +1,5 @@
 ![Models](https://img.shields.io/badge/models-Claude_%7C_GPT_%7C_Gemini-5A67D8)
-![Skill](https://img.shields.io/badge/skill-2.4.1-blue)
+![Skill](https://img.shields.io/badge/skill-2.5.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 # cheap-orchestration
@@ -20,6 +20,8 @@ the benchmark numbers behind each rule.
 > for **0.26 of a point less** judged quality out of 5. The interactive
 > report and every run are in
 > [benchmarks/cheap-orchestration](../../benchmarks/cheap-orchestration/).
+> Measured on Opus 5.5 and Sonnet 5.5, not re-run on 5.6: see
+> [what changes](./references/evidence.md#claude-56-what-changes-what-is-unverified).
 
 It ships the four agent definitions and a setup script that installs them
 for Claude Code, Codex CLI or Gemini CLI. See
@@ -32,7 +34,7 @@ for Claude Code, Codex CLI or Gemini CLI. See
 | | Feature | What it gives you |
 |---|---|---|
 | ⚖️ | **Decision rule** | Inline, write it yourself, or delegate, decided by task size and stakes |
-| 👥 | **Pinned crew** | Four agents (`scout`, `editor`, `worker`, `reviewer`), each tied to one model tier (`small`, `medium`, `large`) |
+| 👥 | **Pinned crew** | Four agents (`scout`, `editor`, `worker`, `reviewer`), each tied to one model tier (`small`, `medium`, `large`) and, on Claude Code, one effort level |
 | 🧩 | **Model agnostic** | Rules name tiers; one table maps them to Claude, GPT and Gemini |
 | 🛠️ | **Setup script** | Installs the crew for Claude Code, Codex CLI or Gemini CLI, dry run by default |
 | 🏷️ | **Model label** | Every delegation starts its description with the model in brackets: `[Haiku]`, `[Terra]`, `[Carbon]` |
@@ -68,7 +70,7 @@ into your instruction file, and invoke the skill when planning a task:
 | `... --scope project` | Targets the current repository instead of the home directory |
 | `... --check` | Exits 1 if an agent is missing, comes from another provider or is not pinned to its tier's model |
 | `... --medium <model>` | Replaces a model identifier (`--small`, `--large` likewise) |
-| `... --effort scout=low` | Codex only: pins `model_reasoning_effort` in one role, repeatable |
+| `... --effort worker=low` | Claude Code and Codex: pins the effort of one agent, repeatable (Claude Code default: `medium`) |
 | `... --verbosity low` | Codex only: pins `model_verbosity` in every role |
 
 `<p>` is `claude`, `codex` or `gemini`.
@@ -100,7 +102,7 @@ from a source checkout are covered in the repository
 
 ```bash
 head -6 ~/.claude/skills/cheap-orchestration/SKILL.md
-# expect: name: cheap-orchestration, then metadata.version: 2.4.1 (or higher)
+# expect: name: cheap-orchestration, then metadata.version: 2.5.0 (or higher)
 ```
 
 ### Requirements
@@ -158,7 +160,8 @@ subagents are experimental there and need `experimental.enableAgents`.
 Per-harness limits (sandbox inheritance on Codex, tool inheritance on
 Gemini): [references/harnesses.md](./references/harnesses.md).
 
-Never override the model at call time: the pin is the cost boundary. If an
+Never override the model or the effort at call time: the pin is the cost
+boundary. If an
 agent is missing, its units stay inline; the skill never falls back to an
 agent that inherits the session model.
 
@@ -236,8 +239,10 @@ is the mean of three blind judge ratings out of 5.
 | Short task, Opus subagents | about 0% | about -0.3 of 5 |
 | Short task, pinned cheaper agents | about -40% | about -0.3 of 5 |
 
-These numbers hold for that model family and its price grid. On GPT or
-Gemini the reasoning transfers, the percentages are unverified.
+These numbers hold for the 5.5 models and their price grid. On Claude 5.6,
+GPT or Gemini the reasoning transfers, the percentages are unverified. On
+5.6 the worker costs more per task and the main loop less, so expect a
+smaller saving.
 
 Full table, failures and what was dropped from v1:
 [references/evidence.md](./references/evidence.md). Interactive report,

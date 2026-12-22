@@ -2,7 +2,7 @@
 name: cheap-orchestration
 description: This skill should be used when planning how to split a task across subagents, writing a delegation spec, or deciding whether a unit runs inline, on a cheaper agent pinned to a smaller model tier (scout, editor, worker) or not at all. It holds the decision rule by task size and stakes, the pinned agent crew, the ordering and guard rules, spec and return templates, and the benchmark evidence behind each rule. The rules themselves live in the "Delegation & cost" section of your agent instruction file (CLAUDE.md, AGENTS.md); this skill is the detail and the rationale.
 metadata:
-  version: "2.4.1"
+  version: "2.5.0"
 tools:
   - Agent
   - Bash
@@ -27,12 +27,36 @@ The rules name tiers, not models. Map each tier to your provider once:
 | `small` | Haiku | Luna | Hydrogen |
 
 The main loop usually runs on `large`. A model above `large` has no place in
-delegation.
+delegation: on FrontierCode 2.0, Fable 5.2 peaks at 50.2% for 14.19 $ a
+rollout, Opus 5.6 scores 56.2% for 1.28 $ at `low`.
+
+## Effort
+
+The effort is the second half of the pin. On Claude Code every agent ships
+with `effort: medium`, the default of Opus 5.6, Sonnet 5.6 and Haiku 5.5.
+Without it, `reviewer` runs at the session's level whenever the main loop is
+on the same model, so a session at `max` buys a `max` review.
+
+- **A failing unit changes tier, not effort.** Sonnet 5.6 at `xhigh` costs
+  more than Opus 5.6 at `low` and scores lower (1.61 $ for 52.1%, against
+  1.28 $ for 56.2%). After one precise fix spec, the main loop writes the
+  unit.
+- **Cost first**: `--effort worker=low` takes about 19% off a Sonnet 5.6
+  rollout for 4.5 points of score. It also checks its own work less, and
+  quality is already what delegation costs, so it is not the default.
+- **Main loop on Opus 5.6**: on that benchmark `low`, `medium` and `high`
+  score the same (56.2, 56.0, 55.7%) for 1.28, 1.35 and 1.82 $. Start at
+  `medium` and raise it only when a task shows the need.
+- **Small tier**: keep each `scout` and `editor` unit under 100k tokens of
+  prompt. Above that, Haiku 5.5 costs five times more per token. Split the
+  question or the file list.
+
+These are vendor figures, see [Evidence](references/evidence.md).
 
 ## Crew
 
-Each agent has its model pinned in its own definition. Never override the
-model at call time: the pin is the cost boundary.
+Each agent has its model and effort pinned in its own definition. Never
+override either at call time: the pin is the cost boundary.
 
 | Agent | Tier | Tools | Use for | Returns |
 |---|---|---|---|---|
@@ -58,9 +82,9 @@ uv run scripts/setup_crew.py --provider claude --apply
 `--provider` takes `claude`, `codex` or `gemini` and writes the format that
 harness reads, with the model of each tier. `--scope project` targets the
 current repository, `--small`, `--medium` and `--large` replace a model
-identifier. For Codex, `--effort <agent>=<level>` (repeatable) and
-`--verbosity <level>` pin `model_reasoning_effort` and `model_verbosity` in
-the roles. An existing file or symlink is kept unless `--force` is given,
+identifier. `--effort <agent>=<level>` (repeatable) pins the effort of one
+agent on Claude Code and Codex, `--verbosity <level>` pins
+`model_verbosity` on Codex. An existing file or symlink is kept unless `--force` is given,
 and user scope follows `CLAUDE_CONFIG_DIR` or `CODEX_HOME` when set. The rule text
 to add to the instruction file is `assets/delegation-and-cost.md`: in the
 user-level file it applies from the first turn of every session, while this
@@ -77,7 +101,8 @@ uv run <skill directory>/scripts/setup_crew.py --provider <provider> --scope <us
 
 The check reads each definition: it fails on a missing agent, on a
 definition from another provider, and on a model other than the tier's (a
-kept file with `model: inherit`, for instance). If an agent fails it, its
+kept file with `model: inherit`, for instance). It does not compare the
+effort: a dry run reports a definition that differs. If an agent fails it, its
 units stay inline. Never fall back to an agent
 that inherits the session model: that is the expensive path this skill
 exists to avoid.
@@ -101,7 +126,9 @@ on the bill.
    model, so only reads and mechanical sweeps go out.
 3. **Otherwise delegate**, short or long. Long sessions save 38% from
    context isolation alone and about 65% with a medium-tier worker; short tasks
-   save about 40%, but only on pinned cheaper agents.
+   save about 40%, but only on pinned cheaper agents. Measured on the 5.5
+   models: expect less on 5.6, where the price gap between worker and main
+   loop has narrowed, and least on short tasks, which live off that gap.
 4. **Final review, long sessions only**: one `reviewer` pass recovered about
    0.2 of the 0.47 quality gap on a long session for +0.20 $ (still -58% vs
    vanilla); on a short task it added 49% cost and no quality.
@@ -122,5 +149,5 @@ on the bill.
 Evidence, numbers and what was dropped from v1:
 [Evidence](references/evidence.md). Full report and per-run dataset:
 <https://github.com/obeone/claude-skills/tree/main/benchmarks/cheap-orchestration>. The numbers were measured on Claude
-models with a large-tier main loop; on another provider the reasoning
-transfers, the percentages are unverified.
+5.5 models with a large-tier main loop; on Claude 5.6 or another provider
+the reasoning transfers, the percentages are unverified.
